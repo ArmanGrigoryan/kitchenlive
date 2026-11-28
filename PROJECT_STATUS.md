@@ -4,7 +4,7 @@
 
 ## Links
 - Repo: https://github.com/ArmanGrigoryan/kitchenlive (branch `main`)
-- Live demo: (set after deploy)
+- Live demo: https://kitchenlive-omega.vercel.app (Vercel Hobby + Neon free Postgres)
 - Demo logins (fake): `owner@kitchenlive.demo` (owner), `cook@kitchenlive.demo` (kitchen), password `demo1234`
 
 ## Architecture
@@ -16,6 +16,7 @@ Documented polling: customer status page every 3 s, kitchen screen 4 s, dashboar
 ## Verified (actually run)
 - `npx vitest run`: 27 passed (15 rules: every allowed/refused transition, readiness, prices and limits, target, timer maths/text, priority and lateness boundaries, busiest hours in the Brussels time zone, throughput, station filter; 12 integration: server-side pricing with modifiers, target from the longest item, validation of lines/quantities/label/items/modifiers, full workflow with persisted timestamps, no skipping, two simultaneous last-item completions -> one READY, 5 simultaneous accepts -> one, cancel rules, flag with reason and priority, station/category filters, customer view, dashboard numbers (cooking time, time to ready, late, throughput), setup validation and new prices applying only to new orders).
 - Playwright e2e locally: 7 passed (EN/NL/FR, menu, SEO files and 404; login guard and owner-only menu; cart with options, merged lines and live total 14.50 -> 30.00, placing and the customer status page with the target text; kitchen card with options and notes, timer that ticks and keeps counting after a reload, late seeded order, station and category filters; the demo workflow accept -> start -> items ready -> ready -> hand over with the customer page following each step; flag and cancel; dashboard, history with every timestamp, owner adds a station and a menu item that appears on the public menu and disappears when deactivated).
+- Playwright e2e against the production URL: 7 passed.
 - `npm run build`, `npx tsc --noEmit`, `npx eslint src prisma` clean; `node scripts/check-i18n.mjs` ok.
 
 ## Known limitations
