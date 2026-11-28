@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  STAFF // kitchen staff
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderType {
+  DINE_IN
+  PICKUP
+}
+
+enum Category {
+  STARTER
+  MAIN
+  DESSERT
+  DRINK
+}
+
+enum ItemStatus {
+  PENDING
+  READY
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+}
+
+model Station {
+  id     String     @id @default(cuid())
+  name   String     @unique
+  active Boolean    @default(true)
+  items  MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  nameEn      String
+  nameNl      String
+  nameFr      String
+  descEn      String
+  descNl      String
+  descFr      String
+  category    Category
+  priceCents  Int
+  /// Typical preparation time at the station; the order target is built from the longest item.
+  prepMinutes Int         @default(8)
+  stationId   String
+  station     Station     @relation(fields: [stationId], references: [id])
+  active      Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  modifiers   Modifier[]
+  orderItems  OrderItem[]
+}
+
+/// An option a customer can add to an item ("no onions", "extra cheese +1.00").
+model Modifier {
+  id         String   @id @default(cuid())
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  nameEn     String
+  nameNl     String
+  nameFr     String
+  extraCents Int      @default(0)
+  active     Boolean  @default(true)
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  orderNo      Int         @unique @default(autoincrement())
+  token        String      @unique
+  type         OrderType
+  /// Table number or the name for pickup. No other personal data is stored.
+  label        String
+  status       OrderStatus @default(PLACED)
+  flagged      Boolean     @default(false)
+  flagReason   String?
+  totalCents   Int
+  /// All times are persisted: the timers on the kitchen screen are computed from them, never from browser state.
+  placedAt     DateTime    @default(now())
+  acceptedAt   DateTime?
+  startedAt    DateTime?
+  readyAt      DateTime?
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  targetMinutes Int
+  locale       String      @default("en")
+  items        OrderItem[]
+
+  @@index([status, placedAt])
+  @@index([placedAt])
+}
+
+model OrderItem {
+  id          String     @id @default(cuid())
+  orderId     String
+  order       Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId  String
+  menuItem    MenuItem   @relation(fields: [menuItemId], references: [id])
+  /// Station and name as they were when the order was placed.
+  stationId   String
+  nameSnapshot String
+  quantity    Int
+  unitCents   Int // item price + chosen modifiers, per piece
+  modifiers   String     @default("") // chosen modifier names, comma separated (English)
+  note        String?
+  status      ItemStatus @default(PENDING)
+  readyAt     DateTime?
+}
+
+model Setting {
+  id            Int @id
+  /// Minutes added to the longest item preparation time to get an order's target.
+  baseMinutes   Int @default(5)
+  /// An order is shown as "soon late" once this share of its target has passed (percent).
+  warnPct       Int @default(75)
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
