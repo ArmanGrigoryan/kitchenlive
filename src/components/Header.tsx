@@ -5,15 +5,14 @@ import { LangSwitcher } from "./LangSwitcher";
 
 export function Header({ lang, dict }: { lang: Lang; dict: Dictionary }) {
   const links = [
-    { href: `/${lang}`, label: dict.nav.kiosk },
-    { href: `/${lang}/display`, label: dict.nav.display },
-    { href: `/${lang}/manage`, label: dict.nav.ticket },
+    { href: `/${lang}`, label: dict.nav.menu },
+    { href: `/${lang}/manage`, label: dict.nav.track },
   ];
   return (
     <header className="border-b border-line bg-surface no-print">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link href={`/${lang}`} className="font-display text-2xl font-bold tracking-tight">
-          Queue<span className="text-brass">Master</span>
+          Kitchen<span className="text-brass">Live</span>
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1">
           {links.map((l) => (

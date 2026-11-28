@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* QueueMaster identity: deep green and teal. */
+/* KitchenLive identity: espresso brown and tomato red. */
 :root {
-  --bg: #f3f7f6;
+  --bg: #faf6f2;
   --surface: #ffffff;
-  --ink: #12302d;
-  --muted: #4c6764;
-  --line: #d3e3df;
-  --brass: #0f766e;
+  --ink: #2b1d17;
+  --muted: #6b5a50;
+  --line: #eadfd6;
+  --brass: #b83a1e;
   --brass-ink: #ffffff;
-  --charcoal: #12302d;
+  --charcoal: #2b1d17;
   --danger: #a3261c;
   --ok: #2f6b3a;
 }

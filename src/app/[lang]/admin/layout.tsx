@@ -15,17 +15,17 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const d = await getDictionary(lang);
   const n = d.admin.nav;
   const items = [
+    ["/kitchen", n.kitchen],
     ["", n.dashboard],
-    ["/console", n.console],
-    ["/tickets", n.tickets],
-    ...(user.role === "OWNER" ? [["/setup", n.setup], ["/activity", n.activity]] : []),
+    ["/orders", n.orders],
+    ...(user.role === "OWNER" ? [["/menu", n.menu], ["/activity", n.activity]] : []),
   ];
   async function out() {
     "use server";
     await signOut({ redirectTo: `/${lang}/login` });
   }
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 md:grid md:grid-cols-[220px_1fr] md:gap-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 md:grid md:grid-cols-[200px_1fr] md:gap-8">
       <aside className="mb-6 md:mb-0 no-print">
         <p className="mb-3 text-sm text-muted">{user.name} · {user.role}</p>
         <nav aria-label="Admin" className="flex flex-wrap gap-2 md:flex-col">

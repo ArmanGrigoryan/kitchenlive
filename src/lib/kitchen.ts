@@ -145,7 +145,7 @@ export async function orderView(token: string) {
 export async function kitchenOrders(filter: { stationId?: string | null; category?: string | null } = {}) {
   const orders = await db.order.findMany({
     where: { status: { in: ["PLACED", "ACCEPTED", "PREPARING", "READY"] } },
-    include: { items: { include: { menuItem: { select: { category: true, nameNl: true, nameFr: true } } }, orderBy: { id: "asc" } } },
+    include: { items: { include: { menuItem: { select: { category: true, nameEn: true, nameNl: true, nameFr: true } } }, orderBy: { id: "asc" } } },
     orderBy: [{ placedAt: "asc" }, { orderNo: "asc" }],
   });
   return orders
